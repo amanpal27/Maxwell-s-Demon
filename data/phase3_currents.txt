@@ -1,0 +1,5 @@
+supply_currents (DMM in series, USB meter)
+rail_relay_open_mA,9.6
+rail_relay_closed_mA,83.5
+LM311_mA,4.2
+Arduino_USB_meter_mA,48

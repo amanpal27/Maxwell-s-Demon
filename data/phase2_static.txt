@@ -1,0 +1,22 @@
+Phase 2 static tests (13-29 Oct)
+Power-up 1: relay LED dark, ground strip floating. Jumpered breadboard GND terminal to the Arduino GND strip.
++ rail (Arduino 5V socket to ground node): 4.98 V; LM311 pin 8 4.98 V; pins 1, 4 and relay GND 0.00 V
+Sketch A: relay clicks once per second, DMM beep across COM-NO while closed (HIGH closes)
+Sketch B, signal row to 3V3: D2 = 1, A0 = 659
+  R2 bottom end found unseated (A0 near 660 with 3.3 V). Re-seated, repeat: D2 = 1, A0 = 321
+Sketch B, signal row to GND: D2 = 1 with pin 2 reading 0.6 V (RA not seated). After re-seating RA: D2 = 0, A0 = 0
+Pot sweep at pin 3 (wiper reconnected), signal row on 3V3 (pin 2 = 3.29 V DMM); D2 vs pin 3:
+pot_frac,pin3_V,D2
+0.0,0.000,1
+0.1,0.497,1
+0.2,1.007,1
+0.3,1.507,1
+0.4,2.016,1
+0.5,2.516,1
+0.6,3.023,1
+0.7,3.515,0
+0.8,4.010,0
+0.9,4.505,0
+1.0,4.978,0
+Pin 3 range 0.00 to 4.98 V. D2 flips between 3.28 and 3.30 V (pin 2 at 3.29 V).
+Coupling capacitor (DMM): 21.9 uF. HLE DC offset at Gain OUT (Rin = 1 ohm): 0.098 V

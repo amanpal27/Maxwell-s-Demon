@@ -1,0 +1,553 @@
+\documentclass[aspectratio=169,10pt,t]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[default]{lato}
+\usepackage{newtxsf}
+\usepackage[final]{microtype}
+\usepackage{siunitx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage[american,siunitx]{circuitikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds,decorations.pathreplacing}
+
+\sisetup{detect-all, per-mode=symbol, range-phrase={ to }, range-units=single}
+
+\definecolor{navy}{HTML}{1F3352}
+\definecolor{ink}{HTML}{1C2733}
+\definecolor{muted}{HTML}{6B7680}
+\definecolor{rule}{HTML}{D5DAE0}
+\definecolor{tint}{HTML}{F2F4F7}
+\definecolor{blue}{HTML}{2459A6}
+\definecolor{red}{HTML}{C0392B}
+
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.6cm, text margin right=0.6cm}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=white, bg=navy}
+\setbeamerfont{frametitle}{size=\fontsize{14}{17}\selectfont, series=\bfseries}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth, ht=0.82cm, dp=0.3cm, leftskip=0.6cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}
+  \vskip 0.25cm}
+
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to \paperwidth{\hskip 0.6cm{\color{rule}\rule{\dimexpr\paperwidth-1.2cm}{0.4pt}}}\par
+  \vskip 2pt
+  \hbox to \paperwidth{\hskip 0.6cm
+    {\fontsize{6.5}{8}\selectfont\color{muted}A.\ Pal, M.\ Sharma, T.\ Shukla}\hfill
+    {\fontsize{6.5}{8}\selectfont\color{muted}Electrical Maxwell's Demon}\hfill
+    {\fontsize{6.5}{8}\selectfont\color{muted}PHY315, IIT Kanpur\hskip 10pt\insertframenumber\,/\,\inserttotalframenumber}\hskip 0.6cm}
+  \vskip 6pt}
+
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\color{navy}\small\textbullet}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.15ex}{\color{muted}\scriptsize\textbullet}}
+\setbeamertemplate{enumerate item}{\color{navy}\bfseries\insertenumlabel.}
+\setlength{\leftmargini}{12pt}
+
+\newcommand{\kB}{k_{\mathrm B}}
+\newcommand{\capt}[1]{{\scriptsize\color{muted}#1}}
+\newcommand{\head}[1]{{\small\bfseries\color{navy}#1}}
+\newcommand{\keyeq}[1]{\tikz[baseline=(k.base)]\node[fill=tint, draw=rule, line width=0.5pt, inner xsep=9pt, inner ysep=6pt] (k) {$\displaystyle #1$};}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\tikzset{
+  blk/.style={draw=navy, line width=0.6pt, fill=white, minimum height=0.85cm, minimum width=1.75cm,
+              align=center, font=\footnotesize, text=ink, inner sep=3pt},
+  arr/.style={-{Stealth[length=4.5pt]}, line width=0.6pt, color=ink},
+  sig/.style={font=\scriptsize, text=ink, inner sep=1.5pt},
+  note/.style={font=\scriptsize, text=muted, inner sep=1pt},
+  grp/.style={draw=muted, dashed, line width=0.5pt, inner sep=7pt},
+}
+\pgfplotsset{wave/.style={scale only axis, axis lines=none, clip=true}}
+
+\title{Electrical Maxwell's Demon}
+\author{Aman Pal, Mishthi Sharma, Tanmay Shukla}
+\hypersetup{pdfsubject={PHY315 Modern Physics Laboratory, IIT Kanpur}}
+
+\begin{document}
+
+% title
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[navy] (current page.north west) rectangle ($(current page.east)+(0,0.35cm)$);
+  \begin{scope}[opacity=0.22]
+    \begin{axis}[at={($(current page.west)+(0,0.45cm)$)}, anchor=south west, wave, width=\paperwidth, height=1.3cm,
+        xmin=0, xmax=300, ymin=-3.4, ymax=3.4]
+      \addplot[white, line width=0.45pt] table[x=t, y=v] {figs/trace.dat};
+    \end{axis}
+  \end{scope}
+  \node[anchor=south west, inner sep=0pt, text width=14cm, align=left, text=white]
+    at ($(current page.west)+(0.9cm,2.15cm)$) {%
+    {\fontsize{28}{32}\selectfont\bfseries Electrical Maxwell's Demon}\par\vskip 7pt
+    {\fontsize{13}{16}\selectfont\color{white!78!navy} Information, feedback and the second law with Johnson noise}};
+  \node[anchor=north west, inner sep=0pt, text width=14cm, align=left]
+    at ($(current page.west)+(0.9cm,-0.35cm)$) {%
+    {\normalsize Aman Pal \,{\color{muted}\footnotesize(240101)}\hskip 14pt Mishthi Sharma \,{\color{muted}\footnotesize(240654)}\hskip 14pt
+     Tanmay Shukla \,{\color{muted}\footnotesize(241091)}}\par\vskip 10pt
+    {\footnotesize PHY315 Modern Physics Laboratory, Department of Physics, IIT Kanpur}\par\vskip 3pt
+    {\footnotesize\color{muted} Instructor: Prof.\ Rajeev Gupta\hskip 14pt November 2026}};
+\end{tikzpicture}
+\end{frame}
+
+% 2
+\begin{frame}{Maxwell's demon and the cost of information}
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item \textbf{Maxwell, 1867.} A being that sorts fast and slow molecules appears to lower entropy without doing work.
+\item \textbf{Szilard, 1929; Landauer, 1961; Bennett, 1982.} Information is physical. Erasing one bit dissipates at least
+$\kB T\ln 2$.
+\item \textbf{Sagawa and Ueda, 2008.} With measurement and feedback, the extractable work is bounded by the mutual
+information gained.
+\end{itemize}
+
+\column{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[blk, minimum width=2.6cm] (sys) at (0,0) {thermal system\\[-1pt]\capt{resistor at $T$}};
+  \node[blk, minimum width=2.6cm] (mea) at (3.5,0) {measurement\\[-1pt]\capt{outcome $m$}};
+  \node[blk, minimum width=2.6cm] (fb) at (1.75,-2.0) {feedback\\[-1pt]\capt{acts only if $m=+$}};
+  \draw[arr] (sys) -- node[above, sig] {state $x$} (mea);
+  \draw[arr] (mea) |- node[pos=0.25, right, sig] {$m$} (fb);
+  \draw[arr] (fb) -| node[pos=0.75, left, sig] {} (sys);
+  \draw[arr, blue] (fb.south) -- ++(0,-0.6) node[below, sig, text=blue] {work $W_{\mathrm{ext}}$};
+  \node[note] at (3.5,0.75) {information $I(m;x)$};
+\end{tikzpicture}
+
+\vskip 10pt
+\keyeq{\langle W_{\mathrm{ext}}\rangle \;\le\; \kB T\, I(m;x)}
+\end{columns}
+\end{frame}
+
+% 3
+\begin{frame}{Experimental setup}
+\centering
+\vskip 6pt
+\begin{tikzpicture}[node distance=0.42cm]
+  \node[blk] (r) {$R_{\mathrm{in}}$ at $T$};
+  \node[blk, right=of r] (lle) {preamplifier\\[-1pt]\capt{LLE}};
+  \node[blk, right=of lle] (flt) {band filter\\[-1pt]\capt{$\Delta f$}};
+  \node[blk, right=of flt] (hle) {main amplifier\\[-1pt]\capt{HLE, gain $G_2$}};
+  \coordinate[right=0.4cm of hle] (tee);
+  \node[blk, right=0.4cm of tee] (met) {squarer meter\\[-1pt]\capt{oscilloscope}};
+  \draw[arr] (r) -- node[above, sig]{$X$} (lle);
+  \draw[arr] (lle) -- (flt); \draw[arr] (flt) -- node[above, sig]{$X_f$} (hle);
+  \draw[line width=0.6pt] (hle) -- (tee); \draw[arr] (tee) -- (met); \fill (tee) circle (1.4pt);
+
+  \node[blk, below=1.35cm of lle] (cpl) {AC coupling\\[-1pt]\capt{\SI{22}{\micro F}, bias}};
+  \node[blk, right=of cpl] (cmp) {comparator\\[-1pt]\capt{LM311}};
+  \node[blk, right=of cmp] (ard) {Arduino Uno\\[-1pt]\capt{window, decision}};
+  \node[blk, right=of ard] (rel) {relay\\[-1pt]\capt{driven by D7}};
+  \node[blk, right=of rel] (cs) {storage $C_s$\\[-1pt]\capt{\SI{10}{\micro F}}};
+  \draw[arr] (tee) |- ($(cpl.north)+(0,0.42)$) -- (cpl.north);
+  \draw[arr] (cpl) -- node[above, sig]{$u$} (cmp);
+  \draw[arr] (cmp) -- node[above, sig]{$b$} (ard);
+  \draw[arr] (ard) -- node[above, sig]{$m$} (rel);
+  \draw[arr] (rel) -- (cs);
+  \draw[arr] (cs.south) -- ++(0,-0.35) -| node[pos=0.25, below, sig]{$V_C/2$ to A0} (ard.south);
+
+  \coordinate (cslow) at ($(cs.south)+(0,-0.75)$);
+  \begin{scope}[on background layer]
+    \node[grp, fit=(r)(met)] (g1) {};
+    \node[grp, fit=(cpl)(cs)(cslow)] (g2) {};
+  \end{scope}
+  \node[note, anchor=south west] at (g1.north west) {Noise Fundamentals apparatus (Expt.\ 16)};
+  \node[note, anchor=north west] at (g2.south west) {demon board};
+\end{tikzpicture}
+
+\vskip 8pt
+\raggedright\small
+The noise of $R_{\mathrm{in}}$ is amplified to a few hundred millivolts. A BNC tee feeds the meter and the demon board in parallel.
+\end{frame}
+
+% 4
+\begin{frame}{Theory}
+\vskip 2pt
+\begin{columns}[T,onlytextwidth]
+\column{0.31\textwidth}
+\head{Johnson-Nyquist noise}
+\[ \langle V_J^2\rangle = 4\kB T R\,\Delta f \]
+\vskip -4pt\capt{Linear in $T$ and in $R$.}
+
+\vskip 12pt
+\head{Correlation of filtered noise}
+\[ \langle V(t)V(t+s)\rangle\propto e^{-|s|/\tau_c} \]
+\vskip -4pt\capt{$\tau_c = 1/2\pi f_c$: \SI{15.9}{ms} at \SI{10}{Hz}, \SI{5.3}{ms} at \SI{30}{Hz}.}
+
+\column{0.31\textwidth}
+\head{Window decision}
+\[ \hat p=\frac1N\sum_{i=1}^N b_i,\qquad m=\mathrm{sgn}\!\left(\hat p-\tfrac12\right) \]
+\vskip -4pt\capt{$b_i$ is the comparator output, sampled every $\Delta t$.}
+
+\vskip 12pt
+\head{Sensing precision}
+\[ \mathrm{Var}(\hat p)\ \ge\ \frac{p(1-p)}{N_{\mathrm{eff}}} \]
+\vskip -4pt\capt{Cram\'er-Rao bound; correlated samples count as $N_{\mathrm{eff}}\simeq N\Delta t/2\tau_c\ln 2$.}
+
+\column{0.31\textwidth}
+\head{Information per decision}
+\[ I(m;x)=\ln 2-H_2(p_e) \]
+\vskip -4pt\capt{Binary symmetric channel with error rate $p_e$.}
+
+\vskip 12pt
+\head{Second law with feedback}
+\[ \langle W_{\mathrm{ext}}\rangle\le\kB T\,I \]
+\vskip -8pt
+\[ \Sigma=\frac{Q-\langle W_{\mathrm{ext}}\rangle}{T}\ge 0 \]
+\vskip -4pt\capt{$Q$ is the heat dissipated by the demon itself.}
+\end{columns}
+\end{frame}
+
+% 5
+\begin{frame}{Demon circuit}
+\begin{columns}[T,onlytextwidth]
+\column{0.64\textwidth}
+\begin{circuitikz}[scale=0.66, transform shape, font=\small, line width=0.55pt]
+  \ctikzset{bipoles/length=1.05cm}
+  \draw (0,4) node[ocirc]{} node[above, font=\footnotesize]{Gain OUT}
+        to[C, l=\SI{22}{\micro F}] (2.2,4) coordinate (row);
+  \draw (row) to[R, l_=$R_{b1}$] (2.2,5.6) node[vcc]{\SI{5}{V}};
+  \draw (row) to[R, l=$R_{b2}$] (2.2,2.5) node[ground]{};
+  \draw (row) -- (3.3,4) coordinate (j);
+  \draw (j) to[R, l=$R_A$ \SI{1}{k\ohm}] (5.4,4) coordinate (p2);
+  \draw (p2) to[C, l_=\SI{100}{nF}] (5.4,2.5) node[ground]{};
+  \node[op amp, noinv input up, anchor=+] (oa) at (6.6,4) {};
+  \node[font=\footnotesize] at ([yshift=0.95cm]oa.center) {LM311};
+  \draw (p2) -- (oa.+);
+  \node[font=\scriptsize, color=muted, above] at ([xshift=-7pt]oa.+) {2};
+  \node[font=\scriptsize, color=muted, below] at ([xshift=-7pt]oa.-) {3};
+  \draw (7.0,0.95) node[ground]{} to[pR, n=pot] (7.0,2.35) node[vcc]{\SI{5}{V}};
+  \draw (pot.wiper) -| ([xshift=-0.35cm]oa.-) -- (oa.-);
+  \node[font=\scriptsize, color=muted, anchor=west] at (7.45,1.55) {10-turn pot};
+  \draw (oa.out) -- ++(0.7,0) coordinate (o7);
+  \draw (o7) to[R, l_=\SI{10}{k\ohm}] ++(0,1.5) node[vcc]{\SI{5}{V}};
+  \draw (o7) -- ++(1.0,0) node[right, font=\footnotesize]{D2};
+  \node[font=\scriptsize, color=muted, above right] at (oa.out) {7};
+  \draw (j) -- (3.3,0) to[R, l_=\SI{1}{k\ohm}] (5.2,0) to[nos, l_={relay, D7}] (7.2,0) coordinate (cs);
+  \draw (cs) to[C, l_=$C_s$] (7.2,-1.6) node[ground]{};
+  \node[font=\scriptsize, anchor=west] at (7.45,-0.8) {\SI{10}{\micro F}};
+  \draw (cs) -- (9.6,0) to[R, l=\SI{10}{k\ohm}] (9.6,-0.8) coordinate (a0) to[R, l=\SI{10}{k\ohm}] (9.6,-1.6) node[ground]{};
+  \draw (a0) -- (10.6,-0.8) node[right, font=\footnotesize]{A0};
+  \foreach \p in {row, j, p2, o7, cs, a0} \fill (\p) circle (1.7pt);
+\end{circuitikz}
+
+\column{0.33\textwidth}
+\vskip 6pt
+\footnotesize
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}>{\bfseries\color{navy}}l@{\hskip 8pt}L{3.55cm}@{}}
+\toprule
+pin 2 & noise, AC coupled, DC bias \SI{1.6}{V}\\
+pin 3 & threshold $V_{th}$ from the pot\\
+pin 7 & open collector, pull-up, to D2\\
+D2 & sampled every \SI{0.2}{ms}\\
+D7 & relay drive\\
+A0 & $V_C/2$ through the divider\\
+\bottomrule
+\end{tabular}
+\end{columns}
+\end{frame}
+
+% 6
+\begin{frame}{Measurement cycle}
+\begin{columns}[T,onlytextwidth]
+\column{0.63\textwidth}
+\begin{tikzpicture}
+  \begin{axis}[wave, clip=false, width=5.9cm, height=4.6cm, xmin=0, xmax=70, ymin=-0.4, ymax=9.8]
+    \fill[tint] (axis cs:10,-0.3) rectangle (axis cs:30,9.4);
+    \draw[decorate, decoration={brace, amplitude=4pt}, navy] (axis cs:10,9.55) -- (axis cs:30,9.55)
+      node[midway, above=4pt, font=\scriptsize, text=ink] {window $\tau$};
+    \addplot[muted, densely dashed, line width=0.35pt] coordinates {(0,8) (70,8)};
+    \addplot[blue, line width=0.55pt, restrict x to domain=0:70] table[x index=0, y expr=8+0.5*\thisrowno{1}] {figs/filt.dat};
+    \addplot[ink, const plot, line width=0.45pt, restrict x to domain=0:70] table[x index=0, y expr={\thisrowno{1}>0 ? 6.3 : 5.5}] {figs/filt.dat};
+    \draw[red, line width=0.8pt] (axis cs:30,4.2) -- (axis cs:30,4.9);
+    \node[font=\scriptsize, anchor=east] at (axis cs:29.4,4.55) {decision $m$};
+    \addplot[ink, line width=0.6pt] coordinates {(0,2.6) (31,2.6) (31,3.4) (51,3.4) (51,2.6) (70,2.6)};
+    \draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}, muted] (axis cs:31,3.8) -- (axis cs:51,3.8)
+      node[midway, above, font=\scriptsize, text=ink] {$\Delta t_{\mathrm{sw}}$};
+    \addplot[ink, line width=0.6pt] coordinates {(0,0.6) (37,0.6) (37,1.4) (55,1.4) (55,0.6) (70,0.6)};
+    \draw[muted, densely dotted] (axis cs:31,2.6) -- (axis cs:31,0.6);
+    \draw[{Stealth[length=2.5pt]}-{Stealth[length=2.5pt]}, muted] (axis cs:31,1.9) -- (axis cs:37,1.9)
+      node[midway, above, font=\scriptsize, text=muted] {$t_{\mathrm{op}}$};
+    \node[circle, fill=red, inner sep=1.2pt] at (axis cs:30.5,1.0) {};
+    \node[circle, fill=red, inner sep=1.2pt] at (axis cs:59,1.0) {};
+    \node[font=\scriptsize, anchor=north east] at (axis cs:30.3,0.45) {$V_{\mathrm{before}}$};
+    \node[font=\scriptsize, anchor=north] at (axis cs:59,0.45) {$V_{\mathrm{after}}$};
+    \node[font=\scriptsize, text=muted, anchor=east] at (axis cs:-1,8) {pin 2};
+    \node[font=\scriptsize, text=muted, anchor=east] at (axis cs:-1,5.9) {D2};
+    \node[font=\scriptsize, text=muted, anchor=east] at (axis cs:-1,3.0) {D7};
+    \node[font=\scriptsize, text=muted, anchor=east] at (axis cs:-1,1.0) {contact};
+    \draw[ink, line width=0.6pt] (axis cs:60,9.3) -- (axis cs:70,9.3) node[midway, above, font=\scriptsize] {10 ms};
+  \end{axis}
+\end{tikzpicture}
+
+\column{0.33\textwidth}
+\small
+\begin{enumerate}\setlength{\itemsep}{6pt}
+\item Sample D2 every $\Delta t=\SI{0.2}{ms}$ for a window $\tau$.
+\item Set $m=+$ if most samples are HIGH.
+\item Read $V_{\mathrm{before}}$, close the relay for $\Delta t_{\mathrm{sw}}$ if $m=+$, read $V_{\mathrm{after}}$.
+\item Log $m$, $x$ and $w=\tfrac12C_s(V_{\mathrm{after}}^2-V_{\mathrm{before}}^2)$.
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+% 7
+\begin{frame}{Amplified Johnson noise}
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}
+\includegraphics[width=\linewidth]{figs/scope_crop.jpg}\par\vskip 2pt
+\capt{Gain OUT on a Keysight DSOX1202A, 29 October 2026.}
+
+\column{0.38\textwidth}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l@{\hskip 16pt}r@{}}
+\toprule
+AC rms & \SI{358.9}{mV}\\
+mean & \SI{-3.9}{mV}\\
+time base & \SI{20}{ms/div}\\
+clipping & none\\
+\SI{50}{Hz} pickup & none\\
+\bottomrule
+\end{tabular}
+
+\vskip 12pt
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item Fluctuations on the \SIrange{5}{30}{ms} scale set by the band filter.
+\item Amplitude is large enough to drive the comparator directly.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 8
+\begin{frame}{Circuit verification}
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}L{3.6cm}L{8.2cm}l@{}}
+\toprule
+\textbf{test} & \textbf{observation} & \textbf{status}\\
+\midrule
+supply rails & \SI{4.98}{V} at the + rail and LM311 pin 8; pins 1 and 4 at \SI{0.00}{V} & pass\\
+ground reference & breadboard ground floating; tied to Arduino ground & fixed\\
+threshold pot & wiper lead off (pin 3 stuck at \SI{0.705}{V}); reconnected, pin 3 spans \SIrange{0.00}{4.98}{V} & fixed\\
+relay & one click per second; COM to NO continuity while closed & pass\\
+signal row at \SI{3.3}{V} & divider resistor unseated; after re-seating D2 = 1, A0 = 321 & fixed\\
+signal row at ground & $R_A$ unseated (pin 2 at \SI{0.6}{V}); after re-seating D2 = 0, A0 = 0 & fixed\\
+comparator resolution & D2 switches between \SIrange{3.28}{3.30}{V} with pin 2 at \SI{3.29}{V} & pass\\
+front end & coupling capacitor \SI{21.9}{\micro F}; amplifier DC offset \SI{0.098}{V} & recorded\\
+\bottomrule
+\end{tabular}
+
+\vskip 10pt
+\small All static tests passed after four wiring faults were corrected. The comparator resolves its inputs to within
+\SI{20}{mV}.
+\end{frame}
+
+% 9
+\begin{frame}{Comparator threshold}
+\begin{columns}[T,onlytextwidth]
+\column{0.43\textwidth}
+\centering
+\includegraphics{figs/sweep.pdf}\par\vskip 2pt
+\raggedright\capt{Static sweep of pin 3 with pin 2 held at \SI{3.29}{V}. The output switches within $\pm\SI{10}{mV}$.}
+
+\column{0.53\textwidth}
+\centering
+\includegraphics{figs/trim.pdf}\par\vskip 2pt
+\raggedright\capt{Trim against live noise, 28 October. HIGH fraction moved from \SI{21.7}{\percent} to
+$52.5\pm1.1$\,\% with about 256 transitions per second.}
+\end{columns}
+\end{frame}
+
+% 10
+\begin{frame}{Storage capacitor and readout}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+\centering
+\begin{tikzpicture}
+  \begin{axis}[width=6.0cm, height=4.4cm, xmin=0, xmax=60, ymin=0, ymax=1.05,
+      axis line style={ink, line width=0.6pt}, tick style={ink}, tick align=inside,
+      ticklabel style={font=\scriptsize}, label style={font=\scriptsize},
+      xlabel={time after closing (ms)}, ylabel={fraction of line voltage}, ytick={0,0.5,1}, xtick={0,20,40,60}, clip=false]
+    \addplot[domain=0:60, samples=120, muted, line width=0.8pt] {1-exp(-x/1)};
+    \addplot[domain=0:60, samples=120, blue, line width=1.3pt] {1-exp(-x/10)};
+    \addplot[domain=0:60, samples=120, muted, line width=0.8pt, densely dashed] {1-exp(-x/100)};
+    \draw[red, densely dashed, line width=0.6pt] (axis cs:20,0) -- (axis cs:20,1.02);
+    \node[font=\scriptsize, text=muted, anchor=west] at (axis cs:61,1.0) {\SI{1}{\micro F}};
+    \node[font=\scriptsize, text=blue, anchor=west] at (axis cs:61,0.84) {\SI{10}{\micro F}};
+    \node[font=\scriptsize, text=muted, anchor=west] at (axis cs:61,0.45) {\SI{100}{\micro F}};
+    \node[font=\scriptsize, text=red, anchor=south] at (axis cs:20,1.03) {$\Delta t_{\mathrm{sw}}=\SI{20}{ms}$};
+  \end{axis}
+\end{tikzpicture}\par
+\raggedright\capt{Charging through \SI{1}{k\ohm}: \SI{10}{\micro F} reaches \SI{86}{\percent} in one closure.}
+
+\column{0.46\textwidth}
+\vskip 4pt
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}L{3.3cm}r@{}}
+\toprule
+quantity, 28 October & value\\
+\midrule
+charge per closure & 137 counts\\
+voltage on $C_s$ & $\approx\SI{1.3}{V}$\\
+null test, random firing & $0.48\pm0.73$ counts\\
+ADC step on $C_s$ & \SI{9.8}{mV}\\
+\bottomrule
+\end{tabular}
+
+\vskip 10pt
+The null test is consistent with zero, so the readout chain adds no bias of its own.
+\end{columns}
+\end{frame}
+
+% 11
+\begin{frame}{Expected decision accuracy}
+\centering
+\includegraphics{figs/accuracy_model.pdf}\par\vskip 2pt
+\raggedright\capt{Model: filtered Gaussian noise, comparator sampled every \SI{0.2}{ms}, majority vote over $\tau$, state $x$
+read after a delay. Shaded: typical relay operate time.}
+
+\vskip 6pt
+\small
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Short windows and a \SI{10}{Hz} band give the best decision: \SI{86}{\percent} correct at zero delay.
+\item Delay is the main loss; after \SI{5}{ms} the same settings still give \SI{73}{\percent}.
+\end{itemize}
+\end{frame}
+
+% 12
+\begin{frame}{Information and sensing precision}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\centering
+\includegraphics{figs/info_model.pdf}\par\vskip 2pt
+\raggedright\capt{Information per cycle, \SI{10}{Hz} band: \SI{0.29}{nat} at zero delay, \SI{0.11}{nat} after \SI{5}{ms}.}
+
+\column{0.49\textwidth}
+\centering
+\includegraphics{figs/precision_model.pdf}\par\vskip 2pt
+\raggedright\capt{Spread of $\hat p$ against window length; correlated samples keep it above $1/4N$.}
+\end{columns}
+
+\vskip 6pt
+\small A narrow band lengthens the memory of the noise, which helps the decision but leaves fewer independent samples per window.
+\end{frame}
+
+% 13
+\begin{frame}{Thermodynamic budget}
+\begin{columns}[T,onlytextwidth]
+\column{0.6\textwidth}
+\includegraphics{figs/budget.pdf}\par\vskip 2pt
+\capt{Electronics: datasheet supply currents at \SI{5}{V} over a \SI{3}{s} cycle. Information: \SI{10}{Hz} band,
+$\tau=\SI{5}{ms}$, \SI{5}{ms} delay.}
+
+\column{0.36\textwidth}
+\small
+\vskip 2pt
+\keyeq{\frac{\Sigma}{\kB}=\frac{Q}{\kB T}\approx 2\times10^{20}\ \gg\ I}
+
+\vskip 10pt
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item The bound $\kB T I\approx\SI{5e-22}{J}$ sits 21 orders below the heat the demon dissipates.
+\item The second law holds by a wide margin; the Landauer cost of the decision bit is negligible here.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 14
+\begin{frame}{Limitations}
+\begin{columns}[T,onlytextwidth]
+\column{0.38\textwidth}
+\centering
+\includegraphics{figs/frontend.pdf}\par\vskip 2pt
+\raggedright\capt{rms along the front end, 29 October.}
+
+\column{0.58\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{Signal at the comparator.} \SI{359}{mV} at Gain OUT but \SI{10}{mV} at the signal row and pin 2. The loss
+lies in the lead, clip or a capacitor leg, before the board.
+\item \textbf{Relay disturbance.} Each closure shifts the DC level at pin 2; the comparator took about \SI{12}{s} to recover.
+\item \textbf{Relay latency.} Operate time of \SIrange{5}{10}{ms} is comparable to $\tau_c$ and erodes the decision.
+\item \textbf{Energy scale.} Charge on $C_s$ comes from the powered amplifier, so it is not work drawn from the resistor.
+\item \textbf{Statistics.} Resolving \SI{55}{\percent} from \SI{50}{\percent} at $3\sigma$ needs about 900 cycles.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 15
+\begin{frame}{Future work and applications}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\head{Next steps}\par\vskip 4pt
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item Probe each node from the BNC tee to pin 2; require at least \SI{100}{mV} rms at pin 2.
+\item Replace the relay with an analog switch (CD4066 or MOSFET) for microsecond switching without DC kick.
+\item Run with a \SI{10}{Hz} band and $\tau\approx\SI{5}{ms}$; log $x$ at the end of each window.
+\item Collect at least 900 cycles per setting and repeat at 0, 27 and \SI{50}{\celsius}.
+\end{itemize}
+
+\column{0.48\textwidth}
+\head{Applications}\par\vskip 4pt
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item Johnson noise thermometry: absolute temperature from $\langle V^2\rangle/4R\Delta f$, used in the 2019 redefinition
+of the kelvin.
+\item Hardware random number generation from the trimmed comparator output.
+\item Information engines and feedback cooling in single-electron devices and optical traps.
+\item A laboratory module on information thermodynamics built from standard parts.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 16
+\begin{frame}{Summary}
+\small
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item Built a feedback demon on the Johnson noise apparatus: comparator, Arduino window decision, relay and storage capacitor.
+\item Verified the circuit statically and characterised each stage: \SI{358.9}{mV} rms clean noise at Gain OUT, a threshold
+trimmed to $52.5\pm1.1\,\%$ HIGH, and an unbiased capacitor readout.
+\item Modelled the decision: with a \SI{10}{Hz} band and a \SI{5}{ms} window the demon is right \SI{86}{\percent} of the time
+and gains up to \SI{0.29}{nat} per cycle; feedback delay is the main limit.
+\item The thermodynamic budget gives $\Sigma/\kB\approx2\times10^{20}\gg I$, consistent with the generalized second law.
+\end{itemize}
+
+\vskip 12pt
+\centering
+\keyeq{\langle W_{\mathrm{ext}}\rangle\ \le\ \kB T\,I(m;x)\ \ll\ Q}
+\end{frame}
+
+% 17
+\begin{frame}{References}
+\footnotesize
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item J.\ B.\ Johnson, Phys.\ Rev.\ \textbf{32}, 97 (1928); H.\ Nyquist, Phys.\ Rev.\ \textbf{32}, 110 (1928).
+\item L.\ Szilard, Z.\ Phys.\ \textbf{53}, 840 (1929).
+\item R.\ Landauer, IBM J.\ Res.\ Dev.\ \textbf{5}, 183 (1961).
+\item C.\ H.\ Bennett, Int.\ J.\ Theor.\ Phys.\ \textbf{21}, 905 (1982).
+\item T.\ Sagawa and M.\ Ueda, Phys.\ Rev.\ Lett.\ \textbf{100}, 080403 (2008).
+\item J.\ V.\ Koski \emph{et al.}, Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{111}, 13786 (2014).
+\item J.\ M.\ R.\ Parrondo, J.\ M.\ Horowitz and T.\ Sagawa, Nature Phys.\ \textbf{11}, 131 (2015).
+\item PHY315 laboratory manual: Electrical Maxwell's demon; Expt.\ 16, Noise Fundamentals. IIT Kanpur.
+\end{enumerate}
+
+\vfill
+\centering
+{\Large\bfseries\color{navy} Thank you}\par\vskip 2pt
+{\small\color{muted} Questions are welcome}
+\vskip 16pt
+\end{frame}
+
+\end{document}
