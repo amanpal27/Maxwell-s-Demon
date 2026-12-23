@@ -36,3 +36,6 @@ python code/analysis/analyze_all.py
 python code/analysis/draw_circuit.py
 python code/analysis/generate_all_figures.py
 ```
+## Contributors
+- Aman Pal
+- Mishthi Sharma
